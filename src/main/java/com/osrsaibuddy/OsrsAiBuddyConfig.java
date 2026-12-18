@@ -19,18 +19,6 @@ public interface OsrsAiBuddyConfig extends Config
 
 
 	@ConfigItem(
-		keyName = "wikiLookups",
-		name = "Allow OSRS Wiki searches",
-		description = "Let the assistant search and read the OSRS Wiki while it answers, and link the pages it used. The Wiki gets the search words and page titles, and your IP address. OSRS AI Buddy adds nothing about your account, but the assistant writes the search words from your question and anything you've shared. GE prices come from RuneLite's own price data and stay available with this off: they never go to the Wiki.",
-		section = KNOWLEDGE,
-		position = 0
-	)
-	default boolean wikiLookups()
-	{
-		return true;
-	}
-
-	@ConfigItem(
 		keyName = "chatgptPlanModel",
 		hidden = true,
 		name = "Model",

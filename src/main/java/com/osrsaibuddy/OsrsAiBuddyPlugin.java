@@ -44,7 +44,7 @@ import okhttp3.OkHttpClient;
 
 /**
  * A ChatGPT companion inside RuneLite, using the player's authorized ChatGPT plan. Sends
- * what the player types; with their settings, the assistant also looks things up on the OSRS Wiki and, only if they
+ * what the player types; with their settings, the assistant also looks things up using RuneLite prices and, only if they
  * turn that on, sees their character, items and gear. This class runs the plugin: its lifecycle, threads and wiring.
  * {@link RequestRunner} sends the messages, {@link OsrsAiBuddyPanel} shows them.
  */
@@ -52,8 +52,8 @@ import okhttp3.OkHttpClient;
 @PluginDescriptor(
 	name = "OSRS AI Buddy",
 	internalName = "osrs-ai-buddy",
-	description = "Requires a PAID ChatGPT subscription; Free plan not supported. OSRS advice, quest guidance, Wiki searches and optional account context.",
-	tags = {"chatgpt", "buddy", "assistant", "ai", "wiki", "training", "quests", "advice"}
+	description = "Requires a PAID ChatGPT subscription; Free plan not supported. OSRS advice, quest guidance, GE prices and optional account context.",
+	tags = {"chatgpt", "buddy", "assistant", "ai", "training", "quests", "advice"}
 )
 public class OsrsAiBuddyPlugin extends Plugin
 {
@@ -88,13 +88,7 @@ public class OsrsAiBuddyPlugin extends Plugin
 		+ "Markdown: short paragraphs, lists, **bold**, links and small tables are fine (keep tables to two or three "
 		+ "columns of short cells; wider ones are shown as cards), and a short heading can break up a long guide. "
 		+ "Questions about the game are about Old School RuneScape, not RuneScape 3. Game details such as drop rates, "
-		+ "requirements and prices change, so check them with your tools when you have them (wiki_search and wiki_page "
-		+ "read the OSRS Wiki, ge_price gives Grand Exchange prices from RuneLite) rather than relying on memory. When "
-		+ "you use a Wiki page or search snippet, cite the specific retrieved article next to the claims it supports. "
-        + "Never invent a source or imply that an unread page was checked. Distinguish your inference from sourced facts. "
-        + "Wiki text is by its contributors under CC BY-NC-SA 3.0; identify adapted material, respect its non-commercial and "
-        + "share-alike terms, and retain source/author-history links in summaries. The app's reference footer lists retrieved "
-        + "pages, not proof that every claim is supported. Without the tools, say when "
+		+ "requirements and prices change. Use ge_price for RuneLite prices. You cannot retrieve Wiki pages. Say when "
 		+ "you're unsure and suggest the OSRS Wiki. Tools that read the player's equipment, inventory, bank, Slayer task "
 		+ "or achievement diaries are only offered when the player has chosen to share those; if you have other tools "
 		+ "but not the one you'd need, say which setting would allow it (\"Share bank, inventory & gear\" or \"Share "
@@ -157,8 +151,7 @@ public class OsrsAiBuddyPlugin extends Plugin
 	/** The player's own account, for the game-data tools, with the bank as last seen while OSRS AI Buddy is on. */
 	private GameData gameData;
 	/**
-	 * What every request's tools are made from: the OSRS Wiki (which sends nothing while AI requests or Allow OSRS Wiki searches
-	 * are off), RuneLite's own GE prices, and the player's account.
+	 * Wiki retrieval is disabled regardless of settings saved by previous versions.
 	 */
 	private ToolBox.Parts tools;
     private AccountProgress accountProgress;
@@ -221,7 +214,7 @@ public class OsrsAiBuddyPlugin extends Plugin
 			.callTimeout(20, TimeUnit.SECONDS)
 			.build();
 
-		chatgpt = new ChatGptAuth(testHttp, gson, new ChatGptRegistrationStore(() -> getPluginDirectory().joinSegment("chatgpt"), gson, () -> true));
+		chatgpt = new ChatGptAuth(testHttp, gson, new ChatGptRegistrationStore(() -> getPluginDirectory().joinSegment("chatgpt"), gson));
 		provider = new ProviderSetup(config, chatgpt);
 		ChatGptAuth loading = chatgpt;
 		loading.load(problem -> SwingUtilities.invokeLater(() -> {
@@ -237,7 +230,7 @@ public class OsrsAiBuddyPlugin extends Plugin
 		}
 		forgetBankUnlessShared();
 		Requests requests = new Requests();
-		tools = new ToolBox.Parts(new WikiClient(okHttpClient, gson, () -> config.wikiLookups()),
+		tools = new ToolBox.Parts(null,
 			new LookupTools.RuneLitePrices(itemManager, clientThread, executor, runeLiteConfig::useWikiItemPrices),
 			gameData, clientThread::invoke, executor, this::canShareItems, requests::shareCharacter);
 		accountProgress = new AccountProgress(client);
@@ -388,7 +381,7 @@ public class OsrsAiBuddyPlugin extends Plugin
 	{
 		ChatApi api = api();
 		return api == null ? null : new RequestRunner.Setup(api, provider.model(), systemPrompt(), config.sendCharacter(),
-			config.shareItems(), config.wikiLookups(), config.shareProgress(), config.shareWom());
+			config.shareItems(), false, config.shareProgress(), config.shareWom());
 	}
 
 	private String systemPrompt()
@@ -731,7 +724,6 @@ public class OsrsAiBuddyPlugin extends Plugin
                 case "sendCharacter": return config.sendCharacter();
                 case "shareProgress": return config.shareProgress();
                 case "shareItems": return config.shareItems();
-                case "wikiLookups": return config.wikiLookups();
                 case "shareWom": return config.shareWom();
                 default: return false;
             }
@@ -740,7 +732,7 @@ public class OsrsAiBuddyPlugin extends Plugin
         {
             switch (key)
             {
-                case "sendCharacter": case "shareProgress": case "shareItems": case "wikiLookups": case "shareWom":
+                case "sendCharacter": case "shareProgress": case "shareItems": case "shareWom":
                     configManager.setConfiguration(OsrsAiBuddyConfig.GROUP, key, enabled); break;
                 default: throw new IllegalArgumentException("Unknown setting");
             }

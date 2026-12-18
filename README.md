@@ -12,7 +12,8 @@ A friendly Old School RuneScape companion inside RuneLite. Ask what to train nex
 
 - Opens to a conversation inbox with dated cards and recent-message previews. Chats support streaming replies, retry and copy.
 - Accepts `::buddy <question>` in the chatbox; the command is intercepted locally and is not sent to game chat.
-- Searches and reads the OSRS Wiki, and checks Grand Exchange prices.
+- Checks Grand Exchange prices through RuneLite.
+- Automatic Wiki lookups are disabled pending policy clarification. Older chats may still include Wiki material in the history sent to OpenAI.
 - Optionally uses your character levels, quest progress, Slayer task and diaries for more useful advice.
 - Optionally looks at equipment, inventory and the last bank snapshot captured while sharing was enabled.
 - Adds opt-in Wise Old Man context: latest tracked skills/XP/ranks, boss kills, activities and clues, EHP/EHB, gains, records, achievements and their progress, public groups, competitions and name history.
@@ -26,21 +27,21 @@ A friendly Old School RuneScape companion inside RuneLite. Ask what to train nex
 2. Sign in on OpenAI's website, choose your account/workspace, and review the requested ChatGPT plan access. An active paid ChatGPT subscription is required; the Free plan is not supported. OpenAI controls eligibility and limits.
 3. Once connected, Buddy is ready to answer; no separate enable-requests switch is needed.
 4. Buddy selects an account-listed lightweight model, preferring Luna, then GPT-5 mini. Use Refresh list if needed. Luna is labeled (Recommended). Account-listed Astra and Sol models are available by explicit selection; custom model names are blocked.
-5. Ask a question. On Windows, ChatGPT sign-in is remembered automatically: your encrypted session is restored after restarts. Sign in once again when moving from the older memory-only build. Enable Share character overview only if you want personalized advice based on account progress.
+5. Ask a question. Enable Share character overview only if you want personalized advice based on account progress.
 
 There is no API-key field, alternate-provider selector, custom endpoint, Claude integration, or local-model setup. Buddy never switches requests to separately billed API-key usage. Review credit and plan permissions on OpenAI's consent screen; usage limits can be managed in [ChatGPT settings](https://chatgpt.com/settings/usage).
 
-Your session renews automatically when needed. Signing out clears the saved session. Access revocation or expiry of the renewable session can still require another sign-in. Persistent sign-in currently supports Windows; other operating systems retain session-only behavior.
+ChatGPT tokens stay in memory while Buddy is enabled. Sign in again after restarting RuneLite or re-enabling the plugin. Only non-secret registration metadata is saved for reuse.
 
 ## Settings
 
 Open **⋯ → Configurations** for Buddy’s settings page. Its controls use the same saved preferences as RuneLite’s standard plugin settings.
 
 - **Account context:** character overview, achievements/collections, and bank/inventory/gear, each opt-in.
-- **Knowledge sources:** OSRS Wiki searches and opt-in Wise Old Man history.
+- **Knowledge sources:** opt-in Wise Old Man history.
 - **Quick access:** Getting Started (online guide) and GitHub Repository. The conversations screen has a single Buy Me A Coffee footer button linking to GitHub Sponsors; support is optional.
 
-The chat menu contains Rename, Clear, Delete, Configurations, ChatGPT connection status, and Sign In or Log Out. Clicking a chat title returns to the conversation inbox. New conversations start with the plus button. Empty inboxes show a muted, recessed gray message. Replies stay in Buddy's panel; game-chat mirroring and the Ask shortcut are removed. ChatGPT sign-in is always remembered on Windows, with encrypted local storage. Conversations are always saved locally; the history checkbox has been removed. Use Clear or Delete to remove a conversation. Shortcuts open fixed public websites only; Buddy does not open local files, folders or programs.
+The chat menu contains Rename, Clear, Delete, Configurations, ChatGPT connection status, and Sign In or Log Out. Clicking a chat title returns to the conversation inbox. New conversations start with the plus button. Empty inboxes show a muted, recessed gray message. Replies stay in Buddy's panel; game-chat mirroring and the Ask shortcut are removed. Conversations are always saved locally; the history checkbox has been removed. Use Clear or Delete to remove a conversation. Shortcuts open fixed public websites only; Buddy does not open local files, folders or programs.
 
 See [PRIVACY.md](PRIVACY.md) for what leaves your PC and how sign-in is stored.
 
@@ -72,12 +73,3 @@ Buddy is scoped to RuneScape, genuine math questions, and Buddy/RuneLite help. U
 Readable Markdown transcripts are saved locally, one per chat, with an index, titles and timestamps. Read saved chats in Buddy or navigate to the files manually; there is no file-opening shortcut. Buddy retains formatted chats.json internally for reliable restoration and compatibility. Generated transcripts reflect renames, clears and deletes; manual transcript edits are not imported. Reply alerts are removed from both settings views and disabled.
 
 If submitting a message fails because of plan eligibility, usage limits or exhausted credits, Buddy explains the paid subscription requirement and links to ChatGPT Usage settings. Check the applicable plan or app limit, wait for an allowance reset, or add ChatGPT credits if offered. Temporary service/rate-limit and expired-session errors have separate troubleshooting; purchasing credits is not a universal fix.
-## Wiki attribution and responsible requests
-
-The Wiki integration remains enabled. Buddy asks the AI to cite specific retrieved articles beside supported claims and to distinguish inference from sourced information. Independently of model wording, completed and preserved partial replies include article links, contributor-history links, a CC BY-NC-SA 3.0 notice, and an indication that Wiki-derived material is adapted or summarized. The reference list covers pages retrieved during the conversation; it is not a guarantee that every AI claim is supported.
-
-Source records survive chat restoration, summaries and generated Markdown transcripts. Clearing a chat clears its source records. Previously saved chats without source records are not retroactively given guessed citations. The content license applies to Wiki-derived material, separately from the plugin code and private account data.
-
-Successful public Wiki responses can be cached in memory for five minutes, with at most 32 entries and 128 Ki characters per entry. Responses are capped at 1 MiB, requests remain serialized, and HTTP 429/503 or MediaWiki maxlag/ratelimited errors establish a shared cooldown. Retry-After seconds and HTTP dates are respected; without a valid delay the cooldown is 60 seconds. Queued requests do not keep hitting the Wiki during the pause. Cache use still obeys opt-out and cancellation gates.
-
-These changes address identifiable attribution and traffic-handling gaps. They do not establish permission or settle the Wiki policy's non-commercial-use interpretation for paid AI services and optional sponsorship. That question remains subject to Wiki/reviewer clarification. Buddy has no Wiki-editing or model-training workflow.

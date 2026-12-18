@@ -33,7 +33,6 @@ final class BuddySettingsPanel extends JPanel implements javax.swing.Scrollable
         option("shareProgress", "Share achievements & collections", "Sends account achievements, collection-log observations, unlocks and selected currencies to OpenAI, a third-party server not controlled or verified by RuneLite developers.");
         option("shareItems", "Share bank, inventory & gear", "Sends equipment, inventory and observed bank contents to OpenAI, a third-party server not controlled or verified by RuneLite developers.");
         heading("Knowledge sources");
-        option("wikiLookups", "Allow OSRS Wiki searches", "Sends search terms, page titles and your IP address to the OSRS Wiki. Search terms may reflect your question or shared context. This third-party server is not controlled or verified by RuneLite developers.");
         option("shareWom", "Use Wise Old Man history", "Sends your logged-in character name and IP address to Wise Old Man and retrieved statistics/history to OpenAI. These third-party servers are not controlled or verified by RuneLite developers.");
         heading("Quick access");
         JTextArea note = PanelStyle.textArea("Conversations save automatically on this PC.");

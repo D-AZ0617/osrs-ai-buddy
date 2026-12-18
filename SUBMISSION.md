@@ -11,7 +11,7 @@ Icon: 48x48 root icon.png, 32x32 sidebar resource, PNG with transparency
 Bytecode target: Java 11
 Local verification: 386 tests passed on the official RuneLite launcher Java 11.0.30 runtime, zero failures/errors. This is a build/test result, not confirmation of in-game behavior.
 
-The upstream multi-provider implementations and their tests were removed; ChatGPT-only configuration, scoped registration storage and Windows-protected persistent session behavior have new tests. Existing chat, privacy-gate, tool, UI and persistence tests remain.
+The upstream multi-provider implementations and their tests were removed; ChatGPT-only configuration, scoped registration storage and legacy credential filtering have new tests. Existing chat, privacy-gate, tool, UI and persistence tests remain.
 
 License and attribution are also bundled under src/main/resources/META-INF for standard Hub builds. The public source package contains no sign-in credentials, game login data, personal chat history, user configuration, build logs, or compiled JARs. Inherited BSD attribution is in LICENSE and NOTICE.md.
 
@@ -25,6 +25,6 @@ WOM/account-context expansion: verified 352 tests with no failures, errors or sk
 
 Collection-page fix: item-level obtained/missing/quantity snapshots are accepted only when visible header totals agree with the complete item grid. Page names and observation timestamps support targeted queries; unvisited coverage is unknown. Another player’s house adventure-log view is excluded. User confirmed the earlier live RuneLite/WOM data tools work in game; this newer page-reader build still needs an in-game check.
 
-Default remembered sign-in: Windows current-user DPAPI through the existing RuneLite JNA runtime, no custom native library or new production dependency. Tokens are encrypted before scoped atomic Filepath writes. Cross-instance restore, token rotation, opt-out removal, sign-out cleanup, corrupt encrypted data, plaintext rejection and encryption failures are covered by tests with synthetic credentials. Cross-platform secure-store backends are not implemented; non-Windows sessions remain memory-only with a notice. Review this native OS protection capability explicitly before Hub acceptance.
+ChatGPT tokens stay in memory while Buddy is enabled. Sign in again after restarting RuneLite or re-enabling the plugin. Only non-secret registration metadata is saved for reuse.
 
-Wiki integration retained: deterministic article/contributor/license credits, persistent source records through saved chats and summaries, bounded five-minute memory cache and shared Retry-After/maxlag cooldown. These changes do not claim that the Wiki has approved paid-provider use or sponsorship; policy clarification remains outstanding.
+Automatic Wiki lookups are disabled pending clarification of the Wiki’s generative AI policy. Existing conversations may still contain Wiki material and attribution. Continuing an older chat can send that history to OpenAI.
